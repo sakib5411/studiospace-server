@@ -3,21 +3,13 @@ import { ObjectId } from "mongodb";
 import { collections } from "../config/db.js";
 import { requireAuth } from "../middleware/auth.js";
 import { ApiError, asyncHandler } from "../utils/errors.js";
+import { hasTimeOverlap, isValidTimeRange } from "../utils/booking.js";
 
 const router = Router();
 
 function toObjectId(id) {
   if (!ObjectId.isValid(id)) throw new ApiError(400, "Invalid booking id.");
   return new ObjectId(id);
-}
-
-function toMinutes(time) {
-  if (typeof time !== "string" || !/^\d{2}:\d{2}$/.test(time)) {
-    throw new ApiError(400, "Times must be in HH:MM format.");
-  }
-  const [h, m] = time.split(":").map(Number);
-  if (h > 23 || m > 59) throw new ApiError(400, "Invalid time value.");
-  return h * 60 + m;
 }
 
 /** POST /api/bookings - protected + double-booking prevention (Challenge 2). */
@@ -30,10 +22,8 @@ router.post(
     if (!studioId || !date || !startTime || !endTime) {
       throw new ApiError(400, "Studio, date, start time and end time are required.");
     }
-    const startMinutes = toMinutes(startTime);
-    const endMinutes = toMinutes(endTime);
-    if (endMinutes <= startMinutes) {
-      throw new ApiError(400, "End time must be later than start time.");
+    if (!isValidTimeRange(startTime, endTime)) {
+      throw new ApiError(400, "Times must use HH:MM format and end time must be later than start time.");
     }
 
     const studio = await collections.studios().findOne({ _id: new ObjectId(studioId) }).catch(() => null);
@@ -47,7 +37,7 @@ router.post(
       $and: [{ startTime: { $lt: endTime } }, { endTime: { $gt: startTime } }],
     });
 
-    if (collision) {
+    if (collision && hasTimeOverlap(startTime, endTime, collision.startTime, collision.endTime)) {
       throw new ApiError(
         409,
         `This studio is already booked from ${collision.startTime} to ${collision.endTime} on ${date}. Please choose another slot.`

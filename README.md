@@ -54,6 +54,31 @@ npm run dev              # http://localhost:5000
 | PATCH | `/api/bookings/:id/status` | ✅ host | Confirm / complete / cancel |
 | GET/POST/DELETE | `/api/wishlist/...` | ✅ | Saved studios |
 
+## Additional endpoints
+
+| Method | Route | Auth | Description |
+| --- | --- | --- | --- |
+| GET | `/api/studios/:id/availability?date=YYYY-MM-DD` | – | Booked slots for a date |
+| GET | `/api/studios/:id/reviews` | – | Studio reviews |
+| POST | `/api/studios/:id/reviews` | ✅ | Add a review (rating 1–5) |
+| PATCH | `/api/auth/me` | ✅ | Update name / photo URL |
+| GET | `/api/bookings/host?status=Pending` | ✅ host | Reservations for my studios |
+
+All booking list routes accept an optional `?status=` filter (`Pending`, `Confirmed`, `Completed`, `Cancelled`).
+
+## Tests
+
+```bash
+npm test           # unit tests for time-overlap logic
+npm run test:api   # smoke test against a running server
+```
+
+## Deployment
+
+A `render.yaml` blueprint and a `Dockerfile` are included. Set `MONGODB_URI`, `JWT_SECRET`,
+`CLIENT_URL` (your deployed client URL) and `GOOGLE_CLIENT_ID` in the hosting dashboard.
+`CLIENT_URL` accepts a comma-separated list if you run multiple frontends.
+
 ## Demo credentials
 
 `tester@studiospace.app` / `Test123`

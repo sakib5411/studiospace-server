@@ -125,6 +125,29 @@ router.get(
   })
 );
 
+/** PATCH /api/auth/me - update the signed-in user's profile. */
+router.patch(
+  "/me",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const { name, photoURL } = req.body || {};
+    const updates = {};
+    if (typeof name === "string" && name.trim()) updates.name = name.trim();
+    if (typeof photoURL === "string" && photoURL.trim()) updates.photoURL = photoURL.trim();
+
+    if (!Object.keys(updates).length) {
+      throw new ApiError(400, "Provide a name or photo URL to update.");
+    }
+
+    const users = collections.users();
+    await users.updateOne({ email: req.user.email }, { $set: updates });
+    const user = await users.findOne({ email: req.user.email });
+
+    setAuthCookie(res, user);
+    res.json({ message: "Profile updated.", user: publicUser(user) });
+  })
+);
+
 /** POST /api/auth/logout */
 router.post("/logout", (_req, res) => {
   clearAuthCookie(res);

@@ -106,6 +106,62 @@ router.get(
   })
 );
 
+/** GET /api/studios/:id/reviews */
+router.get(
+  "/:id/reviews",
+  asyncHandler(async (req, res) => {
+    const studio = await collections.studios().findOne(
+      { _id: toObjectId(req.params.id) },
+      { projection: { reviews: 1, _id: 0 } }
+    );
+    if (!studio) throw new ApiError(404, "Studio not found.");
+    res.json({ reviews: studio.reviews || [] });
+  })
+);
+
+/** POST /api/studios/:id/reviews - protected. */
+router.post(
+  "/:id/reviews",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const { rating, comment } = req.body || {};
+    const value = Number(rating);
+    if (!Number.isFinite(value) || value < 1 || value > 5) {
+      throw new ApiError(400, "Rating must be a number between 1 and 5.");
+    }
+    if (typeof comment !== "string" || !comment.trim()) {
+      throw new ApiError(400, "A review comment is required.");
+    }
+
+    const id = toObjectId(req.params.id);
+    const studio = await collections.studios().findOne({ _id: id });
+    if (!studio) throw new ApiError(404, "Studio not found.");
+    if (studio.ownerEmail === req.user.email) {
+      throw new ApiError(400, "You cannot review your own studio.");
+    }
+
+    const review = {
+      id: new Date().getTime().toString(),
+      userName: req.user.name,
+      userEmail: req.user.email,
+      rating: value,
+      comment: comment.trim(),
+      createdAt: new Date(),
+    };
+
+    const reviews = [...(studio.reviews || []), review];
+    const average =
+      reviews.reduce((sum, item) => sum + Number(item.rating || 0), 0) / reviews.length;
+
+    await collections.studios().updateOne(
+      { _id: id },
+      { $set: { reviews, rating: Math.round(average * 10) / 10 } }
+    );
+
+    res.status(201).json({ message: "Review added.", review, rating: Math.round(average * 10) / 10 });
+  })
+);
+
 /** GET /api/studios/:id */
 router.get(
   "/:id",

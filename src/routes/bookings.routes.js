@@ -73,9 +73,12 @@ router.get(
   "/me",
   requireAuth,
   asyncHandler(async (req, res) => {
+    const filter = { userEmail: req.user.email };
+    if (req.query.status) filter.status = String(req.query.status);
+
     const bookings = await collections
       .bookings()
-      .find({ userEmail: req.user.email })
+      .find(filter)
       .sort({ createdAt: -1 })
       .toArray();
     res.json({ bookings });
@@ -87,9 +90,12 @@ router.get(
   "/host",
   requireAuth,
   asyncHandler(async (req, res) => {
+    const filter = { ownerEmail: req.user.email };
+    if (req.query.status) filter.status = String(req.query.status);
+
     const bookings = await collections
       .bookings()
-      .find({ ownerEmail: req.user.email })
+      .find(filter)
       .sort({ createdAt: -1 })
       .toArray();
     res.json({ bookings });

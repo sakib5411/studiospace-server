@@ -2,6 +2,12 @@
 
 Express + MongoDB REST API for the [StudioSpace](../studiospace-client) peer-to-peer creative workspace marketplace.
 
+## Submission Links
+
+- **Your client-side code GitHub repository:** https://github.com/YOUR_USERNAME/studiospace-client
+- **Your server-side code GitHub repository:** https://github.com/YOUR_USERNAME/studiospace-server
+- **Your live website link:** https://studiospace.vercel.app *(replace with your deployed URL after hosting)*
+
 ## Features
 
 - JWT authentication stored in **HTTPOnly cookies** (Challenge 1)

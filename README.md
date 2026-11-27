@@ -1,0 +1,59 @@
+# StudioSpace — Server
+
+Express + MongoDB REST API for the [StudioSpace](../studiospace-client) peer-to-peer creative workspace marketplace.
+
+## Features
+
+- JWT authentication stored in **HTTPOnly cookies** (Challenge 1)
+- Protected `POST /api/studios`, `PUT/DELETE /api/studios/:id`, `POST /api/bookings` → `401` when unauthorized
+- Double-booking prevention against `Confirmed` bookings (Challenge 2)
+- Studio CRUD, category/search/price filters, `.limit(6)` featured query
+- Bookings with status workflow (Pending → Confirmed → Completed / Cancelled)
+- Wishlist endpoints
+- Google sign-in via ID-token verification
+
+## Local setup
+
+```bash
+npm install
+cp .env.example .env     # Windows: copy .env.example .env
+# fill MONGODB_URI, JWT_SECRET, CLIENT_URL, GOOGLE_CLIENT_ID
+npm run seed             # optional demo data
+npm run dev              # http://localhost:5000
+```
+
+## Environment
+
+| Variable | Description |
+| --- | --- |
+| `PORT` | Server port (default `5000`) |
+| `MONGODB_URI` | MongoDB Atlas connection string |
+| `DB_NAME` | Database name (default `studiospace`) |
+| `JWT_SECRET` | Long random secret used to sign tokens |
+| `CLIENT_URL` | Allowed CORS origin (default `http://localhost:3000`) |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
+
+## API routes
+
+| Method | Route | Auth | Description |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | – | Register with validation (uppercase, lowercase, min 6) |
+| POST | `/api/auth/login` | – | Login, sets HTTPOnly cookie |
+| POST | `/api/auth/google` | – | Google ID token login |
+| GET | `/api/auth/me` | ✅ | Restore session |
+| POST | `/api/auth/logout` | – | Clear cookie |
+| GET | `/api/studios` | – | List / filter / search / `featured=true` |
+| GET | `/api/studios/:id` | – | Studio details |
+| GET | `/api/studios/owner/me` | ✅ | My listings |
+| POST | `/api/studios` | ✅ | Create listing |
+| PUT | `/api/studios/:id` | ✅ owner | Update listing |
+| DELETE | `/api/studios/:id` | ✅ owner | Delete listing |
+| POST | `/api/bookings` | ✅ | Book a slot (overlap check) |
+| GET | `/api/bookings/me` | ✅ | My bookings |
+| PATCH | `/api/bookings/:id/cancel` | ✅ customer | Cancel pending booking |
+| PATCH | `/api/bookings/:id/status` | ✅ host | Confirm / complete / cancel |
+| GET/POST/DELETE | `/api/wishlist/...` | ✅ | Saved studios |
+
+## Demo credentials
+
+`tester@studiospace.app` / `Test123`

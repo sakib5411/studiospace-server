@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
-import { connectDB } from "./config/db.js";
+import { connectDB, collections } from "./config/db.js";
 import { ApiError } from "./utils/errors.js";
 import authRoutes from "./routes/auth.routes.js";
 import studioRoutes from "./routes/studios.routes.js";
@@ -51,6 +51,7 @@ h1{color:#ea580c}a{color:#c2410c}li{margin:.5rem 0}code{background:#f1f5f9;paddi
 <p>The server is running. Open these links in your browser to inspect the JSON responses.</p>
 <ul>
 <li><a href="/api/health">GET /api/health</a> — server status</li>
+<li><a href="/api/users">GET /api/users</a> — all registered users (Name, Email, etc.)</li>
 <li><a href="/api/studios?featured=true">GET /api/studios?featured=true</a> — 6 featured studios</li>
 <li><a href="/api/studios">GET /api/studios</a> — all studios (supports ?category=Photo+Studio&amp;q=...)</li>
 </ul>
@@ -60,6 +61,19 @@ h1{color:#ea580c}a{color:#c2410c}li{margin:.5rem 0}code{background:#f1f5f9;paddi
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", service: "studiospace-server" });
+});
+
+app.get("/api/users", async (_req, res) => {
+  try {
+    const users = await collections
+      .users()
+      .find({}, { projection: { passwordHash: 0 } })
+      .sort({ createdAt: -1 })
+      .toArray();
+    res.json({ total: users.length, users });
+  } catch (error) {
+    res.status(500).json({ message: error.message || "Failed to fetch users." });
+  }
 });
 
 app.use("/api/auth", authRoutes);

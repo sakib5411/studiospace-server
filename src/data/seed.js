@@ -143,15 +143,58 @@ async function main() {
   if ((await studiosCollection.countDocuments()) === 0) {
     const docs = studios.map((studio, index) => ({
       ...studio,
+      reviews: [
+        { id: `seed-${index}-1`, userName: "Maya R.", userEmail: "maya@example.com", rating: 5, comment: "Exactly as described — a dream to work in.", createdAt: new Date() },
+        { id: `seed-${index}-2`, userName: "Devon K.", userEmail: "devon@example.com", rating: 4, comment: "Great setup and a very helpful host.", createdAt: new Date() },
+      ],
       ownerEmail: demoUser.email,
       ownerName: demoUser.name,
       createdAt: new Date(Date.now() - index * 86400000),
       updatedAt: new Date(),
     }));
     await studiosCollection.insertMany(docs);
-    console.log(`Seeded ${docs.length} studios.`);
+    console.log(`Seeded ${docs.length} studios with reviews.`);
   } else {
     console.log("Studios already present, skipping studio seed.");
+  }
+
+  const bookings = collections.bookings();
+  if ((await bookings.countDocuments()) === 0) {
+    const first = await studiosCollection.findOne({});
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    await bookings.insertMany([
+      {
+        studioId: first._id.toString(),
+        studioTitle: first.title,
+        studioImage: first.imageUrl,
+        hourlyRate: first.hourlyRate,
+        userEmail: "maya@example.com",
+        userName: "Maya R.",
+        ownerEmail: demoUser.email,
+        date: tomorrow,
+        startTime: "10:00",
+        endTime: "13:00",
+        note: "Product shoot for a new campaign.",
+        status: "Confirmed",
+        createdAt: new Date(),
+      },
+      {
+        studioId: first._id.toString(),
+        studioTitle: first.title,
+        studioImage: first.imageUrl,
+        hourlyRate: first.hourlyRate,
+        userEmail: demoUser.email,
+        userName: demoUser.name,
+        ownerEmail: demoUser.email,
+        date: tomorrow,
+        startTime: "14:00",
+        endTime: "16:00",
+        note: "Testing the booking flow.",
+        status: "Pending",
+        createdAt: new Date(),
+      },
+    ]);
+    console.log("Seeded 2 demo bookings (one Confirmed, one Pending).");
   }
 
   console.log(`Demo login: ${demoUser.email} / ${demoUser.password}`);

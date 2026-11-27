@@ -1,7 +1,16 @@
 import { MongoClient } from "mongodb";
+import dns from "node:dns";
 import dotenv from "dotenv";
 
 dotenv.config();
+
+/**
+ * Some networks refuse SRV lookups on their default DNS server. Atlas uses
+ * mongodb+srv, so allow overriding the resolvers for this process.
+ */
+if (process.env.DNS_SERVERS) {
+  dns.setServers(process.env.DNS_SERVERS.split(",").map((server) => server.trim()).filter(Boolean));
+}
 
 const uri = process.env.MONGODB_URI;
 const dbName = process.env.DB_NAME || "studiospace";

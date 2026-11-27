@@ -32,6 +32,7 @@ npm run dev              # http://localhost:5000
 | `JWT_SECRET` | Long random secret used to sign tokens |
 | `CLIENT_URL` | Allowed CORS origin (default `http://localhost:3000`) |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `DNS_SERVERS` | Optional comma-separated resolvers (e.g. `8.8.8.8,1.1.1.1`) when the local DNS refuses Atlas SRV lookups |
 
 ## API routes
 

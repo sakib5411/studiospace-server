@@ -92,6 +92,20 @@ router.get(
   })
 );
 
+/** GET /api/bookings/host - reservations for studios owned by the signed-in host. */
+router.get(
+  "/host",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const bookings = await collections
+      .bookings()
+      .find({ ownerEmail: req.user.email })
+      .sort({ createdAt: -1 })
+      .toArray();
+    res.json({ bookings });
+  })
+);
+
 /** GET /api/bookings/:id */
 router.get(
   "/:id",

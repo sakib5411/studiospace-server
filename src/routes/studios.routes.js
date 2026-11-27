@@ -16,6 +16,32 @@ function numberOr(value, fallback) {
   return Number.isFinite(n) ? n : fallback;
 }
 
+/** GET /api/studios/:id/availability?date=YYYY-MM-DD */
+router.get(
+  "/:id/availability",
+  asyncHandler(async (req, res) => {
+    const id = toObjectId(req.params.id);
+    const studio = await collections.studios().findOne({ _id: id });
+    if (!studio) throw new ApiError(404, "Studio not found.");
+
+    const date = req.query.date || new Date().toISOString().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      throw new ApiError(400, "Date must be in YYYY-MM-DD format.");
+    }
+
+    const slots = await collections
+      .bookings()
+      .find(
+        { studioId: req.params.id, date, status: { $in: ["Pending", "Confirmed"] } },
+        { projection: { startTime: 1, endTime: 1, status: 1, _id: 0 } }
+      )
+      .sort({ startTime: 1 })
+      .toArray();
+
+    res.json({ date, slots });
+  })
+);
+
 /** GET /api/studios - filtering, search, sorting and featured limit(6). */
 router.get(
   "/",
